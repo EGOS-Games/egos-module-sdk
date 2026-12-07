@@ -93,6 +93,12 @@ plain.setBrightness(40);     // throws: it can't dim
 - **Brightness:** 0-100 maps onto 1024 PWM steps at about 1.2 kHz. A blink lights at the brightness.
 - **Tests:** the logic is in `LedDriver`, which takes the GPIO library, so `npm test` runs it with a fake (rpio only loads on a Pi).
 
+### MQTT QoS
+
+`MQTTClient` publishes **inputs** (`{moduleId}/device/{deviceId}/input`) and **device states** (`.../state`) at **QoS 1**, at least once (egos-cloud#320). The controller forwards them to the cloud at QoS 1 as well, from the controller release after 1.0.58 on. Everything else (output errors, credentials replies, registration) stays at QoS 0. `publish(topic, message, deviceId, options)` takes mqtt.js options for a module's own messages; the default is `{ qos: 0 }`.
+
+**ESP32 modules stay at QoS 0.** The Arduino SDK (egos-sdk-arduino) uses PubSubClient, which can only publish at QoS 0. Their inputs are at most once from the module, and the controller forwards them to the cloud at QoS 1.
+
 ## Development Setup
 
 1. Clone the repository

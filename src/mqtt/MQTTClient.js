@@ -368,8 +368,13 @@ class MQTTClient {
         this.messageHandlers.set(topic, handler);
     }
 
+    /**
+     * Inputs and states go out at QoS 1 (at least once; egos-cloud#320): the
+     * controller forwards them to the cloud at QoS 1 too, so a press isn't lost
+     * on a network blip. Receivers already tolerate a repeat.
+     */
     publishInputMessage(deviceId, message) {
-        this.publish(`${this.clientId}/device/${deviceId}/input`, message, deviceId);
+        this.publish(`${this.clientId}/device/${deviceId}/input`, message, deviceId, { qos: 1 });
     }
 
     publishOutputErrorMessage(deviceId, message) {
@@ -382,16 +387,17 @@ class MQTTClient {
                 moduleId: this.clientId,
                 deviceId,
                 state
-            }, deviceId);
+            }, deviceId, { qos: 1 });
     }
 
-    publish(topic, message, deviceId) {
+    /** Publishes `message` (an object is sent as JSON); `options` are mqtt.js's, default QoS 0. */
+    publish(topic, message, deviceId, options = { qos: 0 }) {
         try {
             if (typeof message === 'object') {
                 message = JSON.stringify(message);
             }
             this.onMessageSent?.(topic, message, deviceId);
-            this.client.publish(topic, message);
+            this.client.publish(topic, message, options);
         } catch (error) {
             logger.error('Error publishing message:', error);
         }
