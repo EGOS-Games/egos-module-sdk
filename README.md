@@ -9,6 +9,9 @@ A comprehensive SDK for building reliable hardware modules for the EGOS system.
 - **SerialInput**: For QR scanners, barcode readers, and serial-based devices
 - **PollingInput**: For RFID readers and other polling-based hardware
 
+### Output Components
+- **LED**: one LED on a Raspberry Pi pin (physical numbering), on/off, or dimmable with hardware PWM (below)
+
 ### Key Improvements
 - **Resource Management**: Proper cleanup prevents memory leaks
 - **Error Recovery**: Exponential backoff and automatic reconnection
@@ -67,6 +70,28 @@ const rfidReader = new RfidReader({
 
 await rfidReader.start();
 ```
+
+### LED: on/off, or dimmable with hardware PWM (egos-cloud#1608)
+
+```javascript
+const { LED } = require('egos-module-sdk');
+
+// Hardware PWM needs rpio's full /dev/mem access (run as root). Call once,
+// before creating any LED, when one of them dims.
+LED.initPwm();
+
+const plain = new LED({ pin: 29 });              // on/off
+const dimmable = new LED({ pin: 12, pwm: true }); // dims
+
+dimmable.setBrightness(40);  // 0-100; kept while off, used when lit
+dimmable.set(true);          // lit at 40%
+plain.setBrightness(40);     // throws: it can't dim
+```
+
+- **PWM pins:** only physical pins **12 and 32 (PWM channel 0)** and **33 and 35 (channel 1)** have hardware PWM. `pwm: true` on any other pin throws.
+- **Shared duty cycle:** pins on one channel share a duty cycle, so at most two LEDs dim independently. `LED.hardwarePwmChannel(pin)` gives a pin's channel (0, 1 or null), so a module can refuse two dimmable LEDs on one channel.
+- **Brightness:** 0-100 maps onto 1024 PWM steps at about 1.2 kHz. A blink lights at the brightness.
+- **Tests:** the logic is in `LedDriver`, which takes the GPIO library, so `npm test` runs it with a fake (rpio only loads on a Pi).
 
 ## Development Setup
 
