@@ -1,61 +1,26 @@
 const rpio = require('rpio');
+const { LedDriver, hardwarePwmChannel } = require('./LedDriver');
 
-class LED {
-    constructor({ pin }) {
-        this.pin = pin ?? 11;
-        this.setupPin();
-        this.blinkInterval = null;
-        this.isBlinking = false;
+/**
+ * An LED on a Raspberry Pi pin (physical numbering). `new LED({ pin })` is
+ * on/off, as before; `new LED({ pin, pwm: true })` dims with hardware PWM on
+ * physical pin 12, 32, 33 or 35 (egos-cloud#1608). Call LED.initPwm() once,
+ * before creating any LED, when one of them uses PWM.
+ */
+class LED extends LedDriver {
+    constructor(options = {}) {
+        super({ ...options, gpio: rpio });
     }
 
-    setupPin() {
-        rpio.open(this.pin, rpio.OUTPUT, rpio.LOW);
-    }
-
-    turnOn() {
-        rpio.write(this.pin, rpio.HIGH);
-    }
-
-    turnOff() {
-        rpio.write(this.pin, rpio.LOW);
-    }
-
-    set(value) {
-        rpio.write(this.pin, value ? rpio.HIGH : rpio.LOW);
-    }
-
-    blink(ms) {
-        // Stop any existing blink first
-        this.stopBlink();
-
-        // Start new blink interval
-        this.isBlinking = true;
-        let isOn = false;
-
-        // Initial state
-        rpio.write(this.pin, rpio.LOW);
-
-        this.blinkInterval = setInterval(() => {
-            if (!this.isBlinking) return;
-
-            isOn = !isOn;
-            rpio.write(this.pin, isOn ? rpio.HIGH : rpio.LOW);
-        }, ms);
-    }
-
-    stopBlink() {
-        if (this.blinkInterval) {
-            clearInterval(this.blinkInterval);
-            this.blinkInterval = null;
-        }
-        this.isBlinking = false;
-        rpio.write(this.pin, rpio.LOW); // Ensure LED is off after stopping blink
-    }
-
-    cleanup() {
-        this.stopBlink();
-        rpio.close(this.pin);
+    /**
+     * Hardware PWM needs rpio's full /dev/mem access, so the module runs as
+     * root. Call before any pin is opened.
+     */
+    static initPwm() {
+        rpio.init({ gpiomem: false, mapping: 'physical' });
     }
 }
+
+LED.hardwarePwmChannel = hardwarePwmChannel;
 
 module.exports = LED;
