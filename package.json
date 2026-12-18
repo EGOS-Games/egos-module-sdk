@@ -1,0 +1,48 @@
+{
+  "name": "egos-module-sdk",
+  "version": "1.0.0",
+  "description": "SDK for building EGOS hardware modules with standardized components and utilities",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "egos",
+    "hardware",
+    "iot",
+    "module",
+    "mqtt",
+    "gpio",
+    "serial"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EGOS-Games/egos-module-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/EGOS-Games/egos-module-sdk/issues"
+  },
+  "homepage": "https://github.com/EGOS-Games/egos-module-sdk#readme",
+  "dependencies": {
+    "mqtt": "^5.10.4",
+    "winston": "^3.17.0",
+    "rpio": "^2.4.2",
+    "lru-cache": "^7.18.3"
+  },
+  "overrides": {
+    "lru-cache": "^7.18.3"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ]
+}

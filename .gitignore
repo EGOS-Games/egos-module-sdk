@@ -1,0 +1,9 @@
+.idea/
+.git/
+node_modules/
+package-lock.json
+.claude/
+CLAUDE.md
+docs/
+logs/
+*.log
